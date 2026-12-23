@@ -60,7 +60,7 @@ SOFTWARE.
 
 The following interface icons use Lucide SVG paths. The Close icon uses the Lucide X glyph. The package also includes the Feather notice below.
 
-ArrowUp, ArrowUpRight, Award, Book, BookOpen, Box, Boxes, Briefcase, ChartColumn, ChevronDown, ClipboardCheck, Close, Code, Database, ExternalLink, FileText, Globe, GraduationCap, Link, Mail, MapPin, Menu, Moon, PawPrint, Presentation, School, Star, Sun, Trophy, Users, Waypoints.
+ArrowUp, ArrowUpRight, Award, Book, BookOpen, Box, Boxes, Briefcase, ChartColumn, ChevronDown, ClipboardCheck, Close, Code, Database, ExternalLink, FileText, FlagTriangleRight, Globe, GraduationCap, HandHelping, Link, Mail, MapPin, Menu, Mic, Moon, PawPrint, Presentation, School, Star, Sun, Trophy, Users, Waypoints.
 
 ```text
 ISC License

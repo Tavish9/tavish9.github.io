@@ -429,11 +429,15 @@ a:focus-visible, button:focus-visible, summary:focus-visible {
 }
 .intro p + p { margin-top: 12px; }
 .phone-intro { display: none; }
-.intro a, .updates a, .honors a, .related-projects a { color: var(--link); font-weight: 500; }
+/* Inline links draw their underline from left to right, like the paper titles. */
+.intro a, .updates a, .honors a, .related-projects a {
+  color: var(--link);
+  font-weight: 500;
+  background: linear-gradient(var(--accent), var(--accent)) 0 100% / 0 1px no-repeat;
+  transition: background-size .35s var(--ease), color .16s;
+}
 .intro a:hover, .updates a:hover, .honors a:hover, .related-projects a:hover {
-  text-decoration: underline;
-  text-decoration-color: var(--accent);
-  text-underline-offset: 3px;
+  background-size: 100% 1px;
 }
 .show-more, footer a {
   display: inline-flex;
@@ -461,11 +465,13 @@ a:focus-visible, button:focus-visible, summary:focus-visible {
   height: 16px;
   color: var(--link);
   background: var(--background);
+  transition: transform .35s var(--ease);
 }
 .updates summary::-webkit-details-marker,
-.updates details[open] .expand,
-.updates details:not([open]) .collapse { display: none; }
-.updates details[open] .show-more svg { transform: rotate(180deg); }
+.updates details[open]:not(.closing) .expand,
+.updates details:not([open]) .collapse,
+.updates details.closing .collapse { display: none; }
+.updates details[open]:not(.closing) .show-more svg { transform: rotate(180deg); }
 @media (max-width: 540px), (pointer: coarse) {
   .updates summary { min-height: 40px; }
 }
@@ -1010,8 +1016,14 @@ footer a { flex: none; font-size: 13.5px; }
   .switches::before { display: none; }
   .switches button { width: 39px; height: 40px; }
   .switches { gap: 3px; }
+  /* The menu slides and fades in. visibility keeps hidden links out of the tab order. */
   .visible-links {
-    display: none;
+    display: block;
+    visibility: hidden;
+    opacity: 0;
+    transform: translateY(-8px);
+    pointer-events: none;
+    transition: opacity .2s, transform .3s var(--ease), visibility 0s .3s;
     position: absolute;
     inset: 100% 0 auto;
     margin: 0;
@@ -1023,10 +1035,22 @@ footer a { flex: none; font-size: 13.5px; }
     overflow-y: auto;
     overscroll-behavior: contain;
   }
-  .open .visible-links { display: block; }
-  .open .naventry { width: min(calc(100% - 2 * var(--gutter)), 714px); margin: auto; }
-  .open .naventry a { height: 46px; }
-  .open .naventry a::after { display: none; }
+  .open .visible-links {
+    visibility: visible;
+    opacity: 1;
+    transform: none;
+    pointer-events: auto;
+    transition-delay: 0s;
+  }
+  .open .naventry { animation: menu-item .35s var(--ease) backwards; }
+  .open .naventry:nth-child(2) { animation-delay: .03s; }
+  .open .naventry:nth-child(3) { animation-delay: .06s; }
+  .open .naventry:nth-child(4) { animation-delay: .09s; }
+  .open .naventry:nth-child(5) { animation-delay: .12s; }
+  .open .naventry:nth-child(n + 6) { animation-delay: .15s; }
+  .js .naventry { width: min(calc(100% - 2 * var(--gutter)), 714px); margin: auto; }
+  .js .naventry a { height: 46px; }
+  .js .naventry a::after { display: none; }
   .naventry a[aria-current] { color: var(--link); }
 
   #main { padding-top: 27px; display: block; }
@@ -1094,6 +1118,10 @@ footer a { flex: none; font-size: 13.5px; }
   .masthead__menu-home-item { height: var(--header); }
   .visible-links:has(.naventry) {
     display: flex;
+    visibility: visible;
+    opacity: 1;
+    transform: none;
+    pointer-events: auto;
     position: static;
     flex: 0 0 100%;
     order: 1;
@@ -1168,8 +1196,14 @@ footer a { flex: none; font-size: 13.5px; }
   .teaser { aspect-ratio: 1.92; }
   .honors p { align-items: baseline; }
   .honors p svg { align-self: start; margin-top: 3px; }
-  footer { gap: 8px 14px; flex-wrap: wrap; }
-  footer .template-link { order: 1; flex-basis: 100%; }
+  footer { align-items: center; gap: 10px; padding: 10px 0 24px; }
+  footer > div { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  footer a { min-height: 44px; }
+}
+@media (max-width: 374px) {
+  footer .back-to-top { width: 44px; justify-content: center; }
+  footer .back-to-top span { display: none; }
+  footer .back-to-top svg { width: 19px; height: 19px; }
 }
 @media (max-width: 385px) {
   .author__urls { gap: 0; justify-content: space-between; width: 100%; max-width: 225px; }
@@ -1349,16 +1383,6 @@ footer a { flex: none; font-size: 13.5px; }
 .teaser img { transition: transform .7s var(--ease), filter .4s; }
 .author__urls a svg { transition: transform .3s var(--ease), color .16s; }
 .author__urls a:hover svg { transform: translateY(-2px) scale(1.1); color: var(--link); }
-.author__avatar img { transition: transform .6s var(--ease), box-shadow .6s var(--ease), filter .4s; }
-.author__avatar[data-shape="portrait"]::before,
-.author__avatar[data-shape="portrait"]::after { transition: transform .6s var(--ease); }
-.author__avatar.tilt img {
-  transform: perspective(700px) rotateX(calc(var(--py, 0) * -7deg)) rotateY(calc(var(--px, 0) * 9deg)) scale(1.02);
-  box-shadow: 0 0 0 1px var(--line), 0 22px 40px -22px #0d1a2a99;
-  transition-duration: .15s;
-}
-.author__avatar.tilt[data-shape="portrait"]::before { transform: translate(calc(var(--px, 0) * -8px), calc(var(--py, 0) * -8px)); }
-.author__avatar.tilt[data-shape="portrait"]::after { transform: translate(calc(var(--px, 0) * 6px), calc(var(--py, 0) * 6px)); }
 @media (hover: hover) and (pointer: fine) {
   .paper-box:hover .teaser {
     transform: translateY(-3px);
@@ -1399,8 +1423,57 @@ footer a { flex: none; font-size: 13.5px; }
 @media print {
   .aurora, .backdrop, .progress, .nav-indicator { display: none !important; }
   .reveal { opacity: 1 !important; transform: none !important; }
+  .updates > ul > li { opacity: 1 !important; animation: none !important; }
   .brand > span:first-child { color: var(--title); background: none; }
 }
 @media (prefers-reduced-motion: reduce) {
   .reveal { opacity: 1; transform: none; }
+}
+
+/* Interaction polish. site.js adds .arrived after a navigation jump and animates the News archive. */
+@keyframes menu-item { from { opacity: 0; transform: translateY(-6px); } }
+#menu svg { animation: spin-in .4s var(--ease); }
+/* A short highlight confirms which section a navigation link reached. */
+@keyframes arrive-text { 0%, 100% { color: var(--title); } 30% { color: var(--link); } }
+@keyframes arrive-line { from { transform: scaleX(0); } }
+.section-head.arrived h2, h2.arrived { animation: arrive-text 1.4s var(--ease); }
+.section-head.arrived::after, h2.arrived::after { transform-origin: 0 50%; animation: arrive-line .9s var(--ease); }
+/* Buttons give a small press. */
+.switches button, .nav-cv, .show-more {
+  transition: transform .15s var(--ease), background-color .16s, color .16s, box-shadow .16s;
+}
+.switches button:active, .nav-cv:active, .show-more:active { transform: scale(.9); }
+
+/*
+ * Motion package. site.js adds .pending and .play on News. Reduced motion turns it all off above.
+ */
+@keyframes dot-pop { from { transform: scale(0); } }
+
+/* News: the timeline grows downward, dots pop and entries rise in turn. */
+@keyframes grow-y { from { transform: scaleY(0); } }
+.updates.pending:not(.play) > ul > li { opacity: 0; }
+.updates.play > ul > li { animation: rise .6s var(--ease) backwards; animation-delay: calc(var(--i, 0) * 85ms); }
+.updates.play > ul > li::before { transform-origin: 50% 0; animation: grow-y .5s var(--ease) backwards; animation-delay: calc(var(--i, 0) * 85ms + .15s); }
+.updates.play > ul > li::after { animation: dot-pop .45s cubic-bezier(.3, 1.6, .5, 1) backwards; animation-delay: calc(var(--i, 0) * 85ms + .1s); }
+.updates.play > ul > li:first-child::after { animation: dot-pop .45s cubic-bezier(.3, 1.6, .5, 1) .1s backwards, ping 2.6s var(--ease) .8s infinite; }
+
+/* Headings: rules draw from the left as they scroll in, and years slide in. */
+.section-head.reveal.in::after, h2.reveal.in::after, .year.reveal.in::after {
+  transform-origin: 0 50%;
+  animation: arrive-line 1s var(--ease) calc(var(--delay, 0s) + .2s) backwards;
+}
+.year.reveal { transform: translateX(-28px); }
+.pub-year > .year.reveal.in { transform: none; }
+
+/* Oral and Spotlight badges catch a passing shine. */
+@keyframes badge-shine { 0%, 70% { background-position: 150% 0; } 100% { background-position: -50% 0; } }
+.papers:not([data-badges="plain"]) .venue em {
+  background-image: linear-gradient(110deg, transparent 35%, #ffffff94 50%, transparent 65%);
+  background-size: 250% 100%;
+  background-repeat: no-repeat;
+  background-position: 150% 0;
+  animation: badge-shine 5s ease-in-out infinite;
+}
+.dark .papers:not([data-badges="plain"]) .venue em {
+  background-image: linear-gradient(110deg, transparent 35%, #ffffff3d 50%, transparent 65%);
 }

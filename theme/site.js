@@ -52,11 +52,16 @@
   if (nav && menu && links) {
     function closeMenu() {
       nav.classList.remove('open')
+      // Keep fading links out of the tab order until they reopen or the desktop nav returns.
+      links.inert = menu.getClientRects().length > 0
       menu.setAttribute('aria-expanded', 'false')
     }
+    let openedAt = 0
     menu.addEventListener('click', event => {
       if (nav.classList.contains('open')) return closeMenu()
       nav.classList.add('open')
+      links.inert = false
+      openedAt = scrollY
       menu.setAttribute('aria-expanded', 'true')
       links.scrollTop = 0
       if (event.detail === 0) {
@@ -76,6 +81,10 @@
       }
     })
     window.addEventListener('resize', closeMenu)
+    // Scrolling the page closes the open menu. Scrolling inside the menu does not reach here.
+    window.addEventListener('scroll', () => {
+      if (nav.classList.contains('open') && Math.abs(scrollY - openedAt) > 24) closeMenu()
+    }, {passive: true})
   }
 
   const jumps = all('a[data-jump][href^="#"]').map(link => {
@@ -133,6 +142,33 @@
       window.scrollTo({top: 0})
     })
   }
+  // After a navigation jump settles, briefly highlight the heading it reached.
+  function flash(section) {
+    if (reduceMotion.matches) return
+    const head = section.querySelector('.section-head') || section.querySelector('h2')
+    if (!head || !head.getClientRects().length) return
+    const t0 = performance.now()
+    let last = scrollY
+    let moved = false
+    let still = 0
+    const watch = () => {
+      const elapsed = performance.now() - t0
+      if (Math.abs(scrollY - last) > 0.5) { moved = true; still = 0 } else still++
+      last = scrollY
+      if ((moved && still >= 6) || (!moved && elapsed > 400) || elapsed > 2500) {
+        head.classList.remove('arrived')
+        void head.offsetWidth
+        head.classList.add('arrived')
+        setTimeout(() => head.classList.remove('arrived'), 1500)
+      } else requestAnimationFrame(watch)
+    }
+    requestAnimationFrame(watch)
+  }
+  for (const {link, section} of jumps) {
+    link.addEventListener('click', event => {
+      if (!event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) flash(section)
+    })
+  }
   window.addEventListener('resize', setCurrent)
   window.addEventListener('hashchange', setCurrent)
   window.addEventListener('scroll', setCurrent, {passive: true})
@@ -152,6 +188,32 @@
       archive.hidden = !earlier.length
     }
     archive.addEventListener('toggle', setCurrent)
+    // Animate the archive open and closed. Without JS or with reduced motion it toggles at once.
+    const summary = archive.querySelector('summary')
+    const older = archive.querySelector('ul')
+    summary?.addEventListener('click', event => {
+      if (reduceMotion.matches || !older?.animate) return
+      event.preventDefault()
+      if (archive.classList.contains('closing')) return
+      if (archive.open) {
+        archive.classList.add('closing')
+        older.style.overflow = 'hidden'
+        older.animate([{height: older.offsetHeight + 'px', opacity: 1}, {height: '0px', opacity: 0}],
+          {duration: 300, easing: 'cubic-bezier(.4, 0, .2, 1)'}).finished.then(() => {
+          archive.open = false
+          archive.classList.remove('closing')
+          older.style.overflow = ''
+        })
+      } else {
+        archive.open = true
+        older.style.overflow = 'hidden'
+        older.animate([{height: '0px'}, {height: older.offsetHeight + 'px'}],
+          {duration: 380, easing: 'cubic-bezier(.22, .8, .24, 1)'}).finished.then(() => { older.style.overflow = '' })
+        Array.from(older.children).forEach((item, i) => item.animate(
+          [{opacity: 0, transform: 'translateY(-6px)'}, {opacity: 1, transform: 'none'}],
+          {duration: 320, delay: Math.min(i, 12) * 35, easing: 'ease-out', fill: 'backwards'}))
+      }
+    })
   }
 
   // Measure the actual glyphs, including equal-contribution marks and bold names.
@@ -269,7 +331,7 @@
     }
   }
 
-  // Mouse effects: grid highlight, row glow and a tilting portrait.
+  // Mouse effects: grid highlight and row glow.
   if (finePointer.matches) {
     let pointer = null
     let pointerFrame = 0
@@ -294,17 +356,63 @@
       if (!pointerFrame) pointerFrame = requestAnimationFrame(trackPointer)
     }, {passive: true})
     root.addEventListener('mouseleave', () => backdrop?.classList.remove('lit'))
+  }
 
-    const avatar = document.querySelector('.author__avatar')
-    if (avatar && !reduceMotion.matches) {
-      avatar.addEventListener('pointermove', event => {
-        const box = avatar.getBoundingClientRect()
-        avatar.style.setProperty('--px', ((event.clientX - box.left) / box.width * 2 - 1).toFixed(3))
-        avatar.style.setProperty('--py', ((event.clientY - box.top) / box.height * 2 - 1).toFixed(3))
-        avatar.classList.add('tilt')
-      })
-      avatar.addEventListener('pointerleave', () => avatar.classList.remove('tilt'))
+  // Motion package: a growing News timeline, counting stars and a slower background.
+  // All of it is skipped with reduced motion.
+  const calm = reduceMotion.matches
+
+  // The News timeline grows when it comes into view.
+  for (const section of all('.updates')) {
+    all(':scope > ul > li', section).forEach((item, i) => item.style.setProperty('--i', i))
+    if (calm || !('IntersectionObserver' in window)) continue
+    section.classList.add('pending')
+    const watch = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return
+      section.classList.add('play')
+      watch.disconnect()
+    })
+    watch.observe(section)
+  }
+
+  // Star counts tick up from zero when they scroll into view.
+  function countUp(el) {
+    const node = Array.from(el.childNodes).reverse().find(n => n.nodeType === 3 && n.textContent.trim())
+    const match = node && /^(\d+(?:\.\d+)?)(.*)$/.exec(node.textContent.trim())
+    if (!match) return
+    const end = parseFloat(match[1])
+    const decimals = (match[1].split('.')[1] || '').length
+    el.style.minWidth = el.offsetWidth + 'px'
+    const t0 = performance.now()
+    const step = now => {
+      const p = Math.min(1, (now - t0) / 1100)
+      node.textContent = (end * (1 - Math.pow(1 - p, 3))).toFixed(decimals) + match[2]
+      if (p < 1) requestAnimationFrame(step)
     }
+    requestAnimationFrame(step)
+  }
+  if (!calm && 'IntersectionObserver' in window) {
+    const counters = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue
+        counters.unobserve(entry.target)
+        countUp(entry.target)
+      }
+    }, {threshold: 0.6})
+    for (const stars of all('.stars')) counters.observe(stars)
+  }
+
+  // The top glow scrolls slower than the page for a little depth.
+  const aurora = document.querySelector('.aurora')
+  if (!calm && aurora) {
+    let drift = 0
+    window.addEventListener('scroll', () => {
+      if (drift) return
+      drift = requestAnimationFrame(() => {
+        drift = 0
+        if (scrollY < 1400) aurora.style.transform = `translate3d(0, ${(scrollY * 0.35).toFixed(1)}px, 0)`
+      })
+    }, {passive: true})
   }
 
   if (document.fonts) document.fonts.ready.then(setCurrent)

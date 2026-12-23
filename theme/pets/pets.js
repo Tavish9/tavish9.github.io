@@ -369,6 +369,7 @@
         p.bubble.style.bottom = p.cssH - p.headTop + 8 + 'px'
         p.shadow.style.bottom = p.footPad - 3 + 'px'
         p.shadow.style.width = p.visW * 0.8 + 'px'
+        if (p.mode === 'enter' || p.entering) { p.dirty = true; continue }
         p.x = clamp(p.x || 0, minX(p), maxX(p))
         if (p.mode !== 'air' && p.mode !== 'drag') p.y = ground
         p.dirty = true
@@ -400,6 +401,8 @@
       if (p.done && p.onDone) { const next = p.onDone; p.onDone = null; next() }
     }
     function rest(p) {
+      p.entering = false
+      p.arrived = false
       p.mode = 'idle'
       p.target = null
       p.boost = 1
@@ -411,13 +414,18 @@
     function move(p, dt) {
       if (p.mode === 'drag') return
       if (p.mode === 'air') {
-        p.vy += 2600 * dt
+        if (!p.float) p.vy += 2600 * dt
         p.x += p.vx * dt
         p.y += p.vy * dt
-        if (p.x < minX(p)) { p.x = minX(p); p.vx = Math.abs(p.vx) * 0.45 }
-        if (p.x > maxX(p)) { p.x = maxX(p); p.vx = -Math.abs(p.vx) * 0.45 }
-        if (p.y < p.visH + 70) { p.y = p.visH + 70; p.vy = Math.abs(p.vy) * 0.3 }
+        // An entering pet may start off screen, so walls and ceiling apply only after it lands.
+        if (!p.entering) {
+          if (p.x < minX(p)) { p.x = minX(p); p.vx = Math.abs(p.vx) * 0.45 }
+          if (p.x > maxX(p)) { p.x = maxX(p); p.vx = -Math.abs(p.vx) * 0.45 }
+          if (p.y < p.visH + 70) { p.y = p.visH + 70; p.vy = Math.abs(p.vy) * 0.3 }
+        }
         if (p.y >= ground) {
+          // The first touch ends the entrance, so any bounce stays inside the walls.
+          if (p.entering) { p.entering = false; p.arrived = true }
           p.impact = Math.max(p.impact || 0, p.vy)
           p.y = ground
           if (p.vy > 520) { p.vy = -p.vy * 0.32; p.vx *= 0.6 } else land(p)
@@ -442,6 +450,12 @@
       const hard = (p.impact || 0) > 1300
       p.vx = p.vy = 0
       p.impact = 0
+      if (p.arrived) {
+        p.arrived = false
+        rest(p)
+        if (Math.random() < 0.5) p.say(pick(LINES[p.kind].poke), 1300)
+        return
+      }
       if (!hard) return rest(p)
       p.mode = 'react'
       play(p, 'sad')
@@ -525,7 +539,7 @@
     let nextSceneAt = performance.now() + rand(6000, 9000)
     function cancelScene() { if (scene) { scene.cancelled = true; scene = null } }
     async function runScene(kind) {
-      if (!SCENES[kind] && kind !== 'gpu') return
+      if (!SCENES[kind] && !SOLO[kind]) return
       cancelScene()
       const token = {kind, cancelled: false}
       scene = token
@@ -542,9 +556,9 @@
       }
       const [a, b] = claude.x <= codex.x ? [claude, codex] : [codex, claude]
       try {
-        if (kind === 'gpu') await gpuRace(wait, until)
+        if (SOLO[kind]) await SOLO[kind](wait, until)
         else {
-          const gap = (a.visW + b.visW) / 2 + {five: 0, fight: 4, play: 150, pair: 18}[kind]
+          const gap = (a.visW + b.visW) / 2 + {five: 0, fight: 4, play: 150, pair: 18, watch: 24}[kind]
           await meet(a, b, gap, until)
           await SCENES[kind](a, b, wait, () => { if (token.cancelled) throw CANCEL })
         }
@@ -654,6 +668,99 @@
         await wait(1100)
       }
     }
+    // One pet codes while the other comes over to comment.
+    SCENES.watch = async (a, b, wait) => {
+      const coder = Math.random() < 0.5 ? a : b
+      const viewer = coder === a ? b : a
+      play(coder, 'work')
+      coder.say(pick(LINES[coder.kind].work), 1600)
+      await wait(900)
+      play(viewer, 'wait')
+      viewer.say(pick(['Is that a bug?', 'Ooh, what is that?', 'Missing semicolon.', 'Can I see?']), 1700)
+      await wait(1900)
+      coder.say(pick(['It works on my machine.', 'Trust me.', 'Ship it!']), 1600)
+      await wait(1800)
+      if (Math.random() < 0.5) {
+        play(coder, 'cheer')
+        play(viewer, 'wave')
+        viewer.say('LGTM!', 1500)
+      } else {
+        play(coder, 'sad')
+        coder.say('Build failed.', 1500)
+        await wait(500)
+        play(viewer, 'cheer')
+        viewer.say('Told you.', 1400)
+      }
+      await wait(1700)
+    }
+    // Scenes that move the pets themselves instead of meeting first.
+    const SOLO = {
+      gpu: gpuRace,
+      // One falls asleep, the other sneaks up and startles it.
+      async prank(wait, until) {
+        const victim = Math.random() < 0.5 ? claude : codex
+        const prankster = victim === claude ? codex : claude
+        play(victim, 'sleep')
+        victim.say('z z z', 2400)
+        await wait(1500)
+        const side = Math.sign(prankster.x - victim.x) || 1
+        const spot = clamp(victim.x + side * ((victim.visW + prankster.visW) / 2 + 6), minX(prankster), maxX(prankster))
+        // Hurry over, then tiptoe the last stretch.
+        if (Math.abs(prankster.x - spot) > 140) {
+          prankster.target = spot + side * 120
+          prankster.boost = 1.6
+          await until(() => prankster.target === null, 8000)
+        }
+        prankster.say('Shh...', 1500)
+        prankster.target = spot
+        prankster.boost = 0.5
+        await until(() => prankster.target === null, 8000)
+        prankster.face = -side
+        play(prankster, 'idle')
+        await wait(400)
+        prankster.say('Boo!', 1300)
+        play(victim, 'jump')
+        victim.say('!!!', 900)
+        await wait(900)
+        play(victim, 'angry')
+        victim.say(pick(['Not funny!', 'Hey!', 'I was compiling!']), 1500)
+        play(prankster, 'cheer')
+        await wait(300)
+        prankster.say('Gotcha!', 1300)
+        await wait(1600)
+      },
+      // Tag: the runner turns at the edges until it is caught or the chaser gives up.
+      async chase(wait) {
+        const runner = Math.random() < 0.5 ? claude : codex
+        const chaser = runner === claude ? codex : claude
+        const away = () => runner.x < chaser.x ? minX(runner) + 10 : maxX(runner) - 10
+        runner.say("Can't catch me!", 1400)
+        runner.boost = 1.8
+        runner.target = away()
+        await wait(500)
+        chaser.say(pick(['Come back!', 'Wait!']), 1200)
+        chaser.boost = runner.speed * 1.8 * 1.25 / chaser.speed
+        const t0 = performance.now()
+        let caught = false
+        while (performance.now() - t0 < 5000) {
+          chaser.target = runner.x
+          if (runner.target === null) runner.target = away()
+          if (Math.abs(chaser.x - runner.x) < (chaser.visW + runner.visW) / 2) { caught = true; break }
+          await wait(80)
+        }
+        for (const p of pets) { p.target = null; p.boost = 1 }
+        if (caught) {
+          play(chaser, 'cheer')
+          chaser.say("Tag! You're it!", 1500)
+          play(runner, 'sad')
+        } else {
+          play(chaser, 'sad')
+          chaser.say('Too fast...', 1400)
+          play(runner, 'wave')
+        }
+        await wait(1700)
+      }
+    }
     async function gpuRace(wait, until) {
       const gpu = effect('pet-gpu', SVG.gpu, {x: rand(80, innerWidth - 80), y: 90, scene: true})
       gpu.vy = 0
@@ -702,6 +809,9 @@
         if (!s.dragging && Math.hypot(e.clientX - s.x, e.clientY - s.y) > 5) {
           s.dragging = true
           if (scene) cancelScene()
+          p.entering = false
+          p.arrived = false
+          p.enterToken = null
           p.mode = 'drag'
           p.target = null
           p.hush()
@@ -731,7 +841,8 @@
           return
         }
         heart(p)
-        if (p.mode === 'scene') return
+        // A click may show a heart, but must not interrupt a jump or entrance.
+        if (['scene', 'enter', 'exit', 'air', 'gone'].includes(p.mode)) return
         p.say(p.mode === 'sleep' ? '!' : pick(LINES[p.kind].poke), 1500)
         p.mode = 'react'
         p.target = null
@@ -755,11 +866,12 @@
           p.el.style.transform = `translate3d(${p.x - p.anchorX}px, ${p.y - (p.cssH - p.footPad) - p.lift}px, 0)`
           const above = ground - p.y + p.lift
           p.shadow.style.transform = `translate(-50%, ${above}px) scale(${clamp(1 - above / 180, 0.35, 1)})`
+          p.shadow.style.opacity = clamp(1 - above / 260, 0, 1)
         }
         effectsTick(dt)
         if (!scene && now > nextSceneAt) {
           if (pets.every(p => ['idle', 'walk', 'sit', 'sleep'].includes(p.mode))) {
-            runScene(pick(['fight', 'fight', 'play', 'play', 'five', 'pair', 'pair', 'gpu']))
+            runScene(pick(['fight', 'fight', 'play', 'play', 'five', 'pair', 'gpu', 'watch', 'prank', 'chase']))
           } else nextSceneAt = now + 2000
         }
       }
@@ -769,8 +881,168 @@
     addEventListener('pointermove', e => { if (e.pointerType === 'mouse') mouseX = e.clientX }, {passive: true})
     document.documentElement.addEventListener('mouseleave', () => { mouseX = null })
 
+    // Entrances: random sides and order. Each pet peeks from an edge and jumps down,
+    // drops from the top, or walks or runs in, landing at a random spot.
+    function entrance() {
+      cancelScene()
+      const sides = Math.random() < 0.5 ? [-1, 1] : [1, -1]
+      const order = Math.random() < 0.5 ? [claude, codex] : [codex, claude]
+      order.forEach((p, i) => enter(p, sides[i], i ? rand(700, 2200) : rand(0, 300)))
+      nextSceneAt = performance.now() + rand(9000, 13000)
+    }
+    async function enter(p, side, delay) {
+      const token = {}
+      p.enterToken = token
+      const alive = () => p.enterToken === token && p.mode === 'enter'
+      const slide = (from, to, ms) => tween(ms, t => {
+        if (alive()) p.x = from + (to - from) * (1 - (1 - t) ** 3)
+      })
+      const hiddenX = side < 0 ? -p.visW / 2 - 8 : innerWidth + p.visW / 2 + 8
+      p.mode = 'enter'
+      p.entering = true
+      p.target = null
+      p.vx = p.vy = 0
+      p.face = -side
+      p.hush()
+      p.x = hiddenX
+      p.y = ground
+      play(p, 'idle')
+      await sleep(delay)
+      if (!alive()) return
+      // Land somewhere on the pet's own side of the window.
+      const reach = rand(0.1, 0.55) * innerWidth
+      const landX = clamp(side < 0 ? reach : innerWidth - reach, minX(p) + 20, maxX(p) - 20)
+      const kind = pick(['peek', 'peek', 'peek', 'drop', 'walk', 'run'])
+      if (kind === 'walk' || kind === 'run') {
+        p.entering = false
+        p.mode = 'walk'
+        p.target = landX
+        p.boost = kind === 'run' ? 1.8 : 1
+        return
+      }
+      if (kind === 'drop') {
+        p.x = landX
+        p.y = -10
+        p.vx = rand(-60, 60)
+        p.mode = 'air'
+        play(p, 'dangle')
+        return
+      }
+      // Peek out from the edge partway up the window, look around, then jump down.
+      p.y = Math.max(p.visH + 100, ground - rand(0.25, 0.55) * (innerHeight - 160))
+      const peekX = side < 0 ? p.visW * 0.12 : innerWidth - p.visW * 0.12
+      play(p, 'wait')
+      await slide(hiddenX, peekX, 450)
+      if (!alive()) return
+      if (Math.random() < 0.5) p.say(pick(['?', '...', 'Hello?']), 1100)
+      await sleep(rand(700, 1300))
+      if (!alive()) return
+      if (Math.random() < 0.35) {
+        await slide(peekX, hiddenX, 260)
+        if (!alive()) return
+        await sleep(rand(400, 900))
+        if (!alive()) return
+        await slide(hiddenX, peekX, 320)
+        if (!alive()) return
+        await sleep(450)
+        if (!alive()) return
+      }
+      const vy0 = -rand(450, 750)
+      const time = (-vy0 + Math.sqrt(vy0 * vy0 + 2 * 2600 * (ground - p.y))) / 2600
+      p.vx = (landX - p.x) / time
+      p.vy = vy0
+      p.mode = 'air'
+      play(p, 'dangle')
+      if (Math.random() < 0.5) p.say(pick(LINES[p.kind].thrown), 900)
+    }
+
+    // Exits: run to the nearest edge, hop off the side, or fly up out of the window.
+    // The pet remembers where it stood and comes back the same way.
+    const offscreen = p => p.x < -p.visW || p.x > innerWidth + p.visW || p.y < -p.cssH
+    async function leave(p) {
+      if (p.mode === 'drag' || p.press) return
+      const token = {}
+      p.enterToken = token
+      const side = p.x < innerWidth / 2 ? -1 : 1
+      // A pet that is off the ground (peeking or mid-jump) flies away instead.
+      const kind = p.y < ground - 2 ? 'up' : pick(['run', 'run', 'hop', 'up'])
+      p.exitInfo = {kind, side, x: p.x}
+      p.hush()
+      p.say(pick(['Bye!', 'See you!', 'Brb!']), 900)
+      p.mode = 'exit'
+      p.target = null
+      if (kind === 'run') {
+        p.target = side < 0 ? -p.visW - 20 : innerWidth + p.visW + 20
+        // Fast enough to be gone in about 1.2 seconds from anywhere.
+        p.boost = Math.max(2, Math.abs(p.target - p.x) / (p.speed * 1.2))
+      } else {
+        play(p, 'jump')
+        await sleep(200)
+        if (p.enterToken !== token) return
+        p.mode = 'air'
+        p.entering = true
+        p.float = kind === 'up'
+        p.vy = kind === 'up' ? -900 : -rand(700, 900)
+        // A side hop must clear the edge before it would land.
+        const toEdge = side < 0 ? p.x + p.visW : innerWidth - p.x + p.visW
+        p.vx = kind === 'up' ? rand(-40, 40) : side * Math.max(450, toEdge / (-2 * p.vy / 2600) * 1.2)
+        play(p, 'dangle')
+      }
+      const t0 = performance.now()
+      while (!offscreen(p) && performance.now() - t0 < 3000 && p.enterToken === token) await sleep(50)
+      if (p.enterToken !== token) return
+      p.target = null
+      p.vx = p.vy = 0
+      p.float = false
+      p.mode = 'gone'
+    }
+    function comeBack(p) {
+      const info = p.exitInfo
+      if (!info) {
+        if (['idle', 'walk', 'sit', 'sleep'].includes(p.mode)) p.say('Hi!', 1200)
+        return
+      }
+      p.enterToken = null
+      p.float = false
+      p.exitInfo = null
+      p.say(pick(['Hi!', "I'm back!"]), 1200)
+      const home = clamp(info.x, minX(p), maxX(p))
+      if (!offscreen(p)) {
+        // Still on its way out: turn around where it is.
+        if (p.mode === 'air' || p.y < ground - 2) {
+          p.mode = 'air'
+          p.vx = 0
+          p.entering = true
+          return
+        }
+        p.entering = false
+        p.mode = 'walk'
+        p.target = home
+        p.boost = 1.6
+        return
+      }
+      if (info.kind === 'up') {
+        // Drop back in above the old spot.
+        p.x = home
+        p.y = -10
+        p.vx = 0
+        p.vy = 0
+        p.mode = 'air'
+        p.entering = true
+        play(p, 'dangle')
+        return
+      }
+      // Walk back in from the side it left by.
+      p.entering = false
+      p.x = info.side < 0 ? -p.visW / 2 : innerWidth + p.visW / 2
+      p.y = ground
+      p.vx = p.vy = 0
+      p.mode = 'walk'
+      p.target = home
+      p.boost = Math.max(1.6, Math.abs(home - p.x) / (p.speed * 2))
+    }
+
     let loading = false
-    let greetOnLoad = false
     function load() {
       if (loading) return
       loading = true
@@ -778,12 +1050,8 @@
       sheet.decode().then(() => {
         measureCodex()
         layout()
-        claude.x = minX(claude) + 20
-        codex.x = maxX(codex) - 20
-        claude.target = innerWidth * rand(0.25, 0.4)
-        codex.target = innerWidth * rand(0.6, 0.75)
         ready = true
-        if (greetOnLoad) for (const p of pets) p.say('Hi!', 1400)
+        entrance()
         // Console access, for example homepagePets.scene('fight').
         window.homepagePets = {scene: runScene, pets: {claude, codex}}
       }).catch(() => {
@@ -807,30 +1075,15 @@
       if (userHidden) {
         cancelScene()
         if (!ready) { layer.hidden = true; return }
-        // Wave goodbye, then hide.
-        for (const p of pets) {
-          if (p.mode === 'drag' || p.mode === 'air') continue
-          p.mode = 'react'
-          p.target = null
-          play(p, 'wave')
-          p.say('Bye!', 700)
-        }
-        setTimeout(() => {
-          if (!userHidden) return
-          layer.hidden = true
-          for (const p of pets) { p.hush(); if (p.mode !== 'drag') { p.y = ground; rest(p) } }
-        }, 700)
+        // Each pet leaves its own way, then the layer hides.
+        Promise.all(pets.map(leave)).then(() => { if (userHidden) layer.hidden = true })
       } else {
         layer.hidden = false
-        greetOnLoad = true
+        // The first appearance plays an entrance. Later, each pet returns the way it left.
         load()
         if (!ready) return
-        for (const p of pets) {
-          p.mode = 'react'
-          p.target = null
-          play(p, 'wave', () => rest(p))
-          p.say('Hi!', 1200)
-        }
+        nextSceneAt = performance.now() + rand(6000, 10000)
+        for (const p of pets) comeBack(p)
       }
     })
     syncToggle()

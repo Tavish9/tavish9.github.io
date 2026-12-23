@@ -1,14 +1,34 @@
 [
   {
     "icon": "ClipboardCheck",
-    "text": "**Conference Reviewer** (CVPR, ECCV, NeurIPS, AAAI)"
+    "text": "**Conference Reviewer**: CVPR, ECCV, NeurIPS and AAAI"
+  },
+  {
+    "icon": "Users",
+    "text": "**Program Committee**: AAAI"
   },
   {
     "icon": "BookOpen",
-    "text": "**Program Committee** (AAAI)"
+    "text": "**Journal Reviewer**: {{Journal name}}"
   },
   {
-    "icon": "BookOpen",
-    "text": "**Journal Reviewer** ({{Journal name, year}})"
+    "icon": "Briefcase",
+    "text": "**Area Chair**: {{Conference name}}"
+  },
+  {
+    "icon": "Presentation",
+    "text": "**Workshop Organizer**: {{Workshop name}}"
+  },
+  {
+    "icon": "FlagTriangleRight",
+    "text": "**Challenge Organizer**: {{Challenge name}}"
+  },
+  {
+    "icon": "Mic",
+    "text": "**Session Chair**: {{Session or conference name}}"
+  },
+  {
+    "icon": "HandHelping",
+    "text": "**Student Volunteer**: {{Conference name}}"
   }
 ]
