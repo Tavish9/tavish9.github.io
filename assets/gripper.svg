@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <style>
+    .jaws { fill: #162f49 }
+    .top { fill: #f4b85f }
+    .left { fill: #d68a29 }
+    .right { fill: #ac6117 }
+    @media (prefers-color-scheme: dark) {
+      .jaws { fill: #edf5fc }
+      .top { fill: #ffdb93 }
+      .left { fill: #ffb956 }
+      .right { fill: #db8735 }
+    }
+  </style>
+  <g class="jaws">
+    <path d="M20 2H30V18L12 32V52L3 46Q2 45 2 43V29Q2 27 4 25L20 12Z"/>
+    <path d="M44 2H34V18L52 32V52L61 46Q62 45 62 43V29Q62 27 60 25L44 12Z"/>
+  </g>
+  <path class="top" d="M32 25L48 34V53L32 62L16 53V34Z"/>
+  <path class="left" d="M16 34L32 43V62L16 53Z"/>
+  <path class="right" d="M48 34L32 43V62L48 53Z"/>
+</svg>

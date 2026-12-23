@@ -1,0 +1,54 @@
+[
+  {
+    "id": "about",
+    "title": "About Me",
+    "nav": "About",
+    "anchor": "about-me"
+  },
+  {
+    "id": "news",
+    "title": "News",
+    "nav": true,
+    "anchor": "-news",
+    "minItems": 5,
+    "recentMonths": 3
+  },
+  {
+    "id": "publications",
+    "title": "Publications",
+    "nav": true,
+    "anchor": "-publications",
+    "badgeStyle": "soft",
+    "mobileOrder": ["authors", "resources", "teaser"]
+  },
+  {
+    "id": "projects",
+    "title": "Projects",
+    "nav": true
+  },
+  {
+    "id": "experience",
+    "title": "Experience",
+    "nav": true
+  },
+  {
+    "id": "awards",
+    "type": "list",
+    "title": "Honors & Awards",
+    "nav": false,
+    "anchor": "-honors-and-awards"
+  },
+  {
+    "id": "service",
+    "type": "list",
+    "title": "Academic Service",
+    "nav": false
+  },
+  {
+    "id": "teaching",
+    "type": "list",
+    "title": "Teaching",
+    "nav": false,
+    "enabled": false
+  }
+]

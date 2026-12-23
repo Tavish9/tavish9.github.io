@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="{{profile.language}}" class="light no-js">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{profile.tabTitle}}</title>
+  <meta name="description" content="{{profile.description}}">
+  <link rel="icon" type="image/svg+xml" sizes="any" href="favicon.svg?v={{faviconVersion}}">
+  {{#profile.siteUrl}}
+  <link rel="canonical" href="{{.}}">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="{{.}}">
+  <meta property="og:title" content="{{profile.name}}{{#profile.secondaryName}} ({{.}}){{/profile.secondaryName}}">
+  <meta property="og:description" content="{{profile.description}}">
+  {{#profile.shareImage}}
+  <meta property="og:image" content="{{.}}">
+  <meta property="og:image:alt" content="{{profile.shareAlt}}">
+  {{#profile.generatedCard}}
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  {{/profile.generatedCard}}
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="{{.}}">
+  <meta name="twitter:image:alt" content="{{profile.shareAlt}}">
+  {{/profile.shareImage}}
+  {{/profile.siteUrl}}
+  <!-- Apply the saved or system theme before the first paint. site.js uses the same key. -->
+  <script>(function () { var root = document.documentElement, mode; try { mode = localStorage.getItem('homepage.theme:' + location.pathname.replace(/index\.html$/, '')) } catch (e) {} if (mode ? mode === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches) { root.classList.remove('light'); root.classList.add('dark') } })()</script>
+  <link rel="preload" href="fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="site.css">
+  <script src="site.js" defer></script>
+  {{#pets}}
+  <!-- Desk pets. Set "pets" in data/profile.json. They stay off on phones and with reduced motion. -->
+  <link rel="stylesheet" href="pets/pets.css">
+  <script src="pets/pets.js" defer></script>
+  {{/pets}}
+  <!-- Built from template.html and data/. See credits.txt for third-party notices. -->
+</head>
+<body id="top">
+  <a href="#main" class="skip">Skip to content</a>
+  <!-- Decorative background layers. site.js moves the grid highlight with a mouse pointer. -->
+  <div class="aurora" aria-hidden="true"></div>
+  <div class="backdrop" aria-hidden="true"></div>
+
+  <!-- Header. The same list drives desktop and mobile navigation. -->
+  <header class="masthead">
+    <div class="masthead__inner-wrap">
+      <nav aria-label="Main" id="site-nav" class="greedy-nav">
+        <!-- Show the name here when the profile cannot stay in view. -->
+        <div class="masthead__menu-home-item name" role="heading" aria-level="1">
+          <a class="brand" href="#top"><span>{{profile.name}}</span>{{#profile.secondaryName}} <span class="name-zh" lang="{{profile.secondaryLang}}">{{.}}</span>{{/profile.secondaryName}}</a>
+        </div>
+        <ul class="visible-links" id="navigation">
+          {{#navigation}}
+          <li class="naventry"><a data-jump href="#{{anchor}}">{{label}}</a></li>
+          {{/navigation}}
+        </ul>
+        {{#profile.cv}}
+        <a class="nav-cv" href="{{.}}" target="_blank" rel="noopener noreferrer" data-cv title="Open CV in a new tab">CV {{{icons.ArrowUpRight}}}</a>
+        {{/profile.cv}}
+        <div class="switches">
+          {{#pets}}
+          <!-- pets.js shows this switch only while the pets can run. -->
+          <button id="pets-toggle" type="button" hidden aria-label="Hide pets" title="Hide pets">{{{icons.PawPrint}}}</button>
+          {{/pets}}
+          <button id="theme" type="button" aria-label="Switch theme">{{{icons.Moon}}}{{{icons.Sun}}}</button>
+          {{#hasNavigation}}
+          <button id="menu" type="button" aria-expanded="false" aria-label="Toggle navigation" aria-controls="navigation">{{{icons.Menu}}}{{{icons.Close}}}</button>
+          {{/hasNavigation}}
+        </div>
+      </nav>
+    </div>
+    <div class="progress" aria-hidden="true"></div>
+  </header>
+
+  <main id="main">
+    <!-- Profile. Edit data/profile.json to change links, icons and research interests. -->
+    <aside class="sidebar sticky" aria-label="Profile">
+      <div class="profile_box">
+        <!-- Set photoShape in data/profile.json to portrait, square or circle. -->
+        <div class="author__avatar" data-shape="{{profile.photoShape}}">
+          {{#profile.photo}}<img src="{{.}}" alt="{{profile.name}}">{{/profile.photo}}
+          {{^profile.photo}}<span aria-hidden="true">{{profile.initials}}</span>{{/profile.photo}}
+        </div>
+        <h1 class="author__name name">
+          <a class="brand" href="#top"><span>{{profile.name}}</span>{{#profile.secondaryName}} <span class="name-zh" lang="{{profile.secondaryLang}}">{{.}}</span>{{/profile.secondaryName}}</a>
+        </h1>
+        <div class="author__content">
+          {{#profile.role}}
+          <p class="author__bio">{{#profile.shortRole}}<span class="role-short">{{.}}</span>{{/profile.shortRole}}<span>{{profile.role}}</span></p>
+          {{/profile.role}}
+          {{#affiliationLine}}<p class="affil">{{.}}</p>{{/affiliationLine}}
+        </div>
+        {{#hasContacts}}
+        <div class="author__urls-wrapper">
+          <ul class="author__urls social-icons">
+            {{#contacts}}
+            <li>
+              <a data-profile="{{icon}}" href="{{url}}" title="{{url}}" aria-label="{{description}}"{{#external}} target="_blank" rel="noopener noreferrer"{{/external}}>{{{svg}}}<span>{{label}}</span></a>
+            </li>
+            {{/contacts}}
+          </ul>
+        </div>
+        {{/hasContacts}}
+      </div>
+      {{#hasInterests}}
+      <div class="interests">
+        <h2>Research Interests</h2>
+        {{#interests}}<p>{{{svg}}}{{name}}</p>{{/interests}}
+      </div>
+      {{/hasInterests}}
+    </aside>
+
+    <article class="page">
+      <!-- Each entry in data/sections.json selects a layout below. Reuse a type as often as needed. -->
+      {{#sections}}
+
+      {{#about}}
+      <section id="{{anchor}}" class="block intro">
+        <h2>{{heading}}</h2>
+        <div class="bio">
+          {{#items}}
+          <p>{{#variants}}<span class="desktop-intro">{{{desktopHtml}}}</span><span class="phone-intro">{{{mobileHtml}}}</span>{{#bodyHtml}} {{/bodyHtml}}{{/variants}}{{{bodyHtml}}}</p>
+          {{/items}}
+        </div>
+      </section>
+      {{/about}}
+
+      {{#news}}
+      <section id="{{anchor}}" class="block updates" data-min-items="{{minItems}}">
+        <div class="section-head"><h2>{{heading}}</h2></div>
+        {{#groups}}
+        {{#archive}}
+        <details{{^hasArchive}} hidden{{/hasArchive}}>
+          <summary class="show-more">
+            {{{icons.ChevronDown}}}
+            <span class="expand">Show all</span><span class="collapse">Show less</span>
+          </summary>
+        {{/archive}}
+        <ul>
+          {{#items}}
+          <li data-until="{{until}}"><time datetime="{{date}}">{{label}}</time><div>{{{bodyHtml}}}</div></li>
+          {{/items}}
+        </ul>
+        {{#archive}}</details>{{/archive}}
+        {{/groups}}
+      </section>
+      {{/news}}
+
+      {{#publications}}
+      <section id="{{anchor}}" class="block papers" data-badges="{{badgeStyle}}" data-mobile-order="{{mobileOrder}}">
+        <div class="section-head">
+          <h2>{{heading}}</h2>
+          {{#equal}}<span class="legend">* Equal contribution</span>{{/equal}}
+        </div>
+        <div class="paper-list">
+          {{#years}}
+          <section class="pub-year" aria-labelledby="{{id}}-{{year}}">
+            <h3 id="{{id}}-{{year}}" class="year">{{year}}</h3>
+            {{#papers}}
+            <div class="paper-box media-row{{^teaser}} no-teaser{{/teaser}}">
+              <div class="paper-box-text">
+                <h4>{{#destination}}<a href="{{.}}" target="_blank" rel="noopener noreferrer">{{title}}</a>{{/destination}}{{^destination}}{{title}}{{/destination}}</h4>
+                <p class="authors">{{#authors}}{{^first}}, {{/first}}<span>{{#self}}<b>{{name}}</b>{{/self}}{{^self}}{{name}}{{/self}}{{#star}}<sup>*</sup>{{/star}}</span>{{/authors}}</p>
+                <div class="resources">
+                  <span class="venue{{#preprint}} preprint{{/preprint}}"><span class="venue-label">{{venue}} {{year}}</span>{{#feature}} <em>{{.}}</em>{{/feature}}</span>
+                  {{#hasLinks}}
+                  <div class="paper-links">
+                    {{#links}}
+                    <a href="{{url}}" target="_blank" rel="noopener noreferrer">{{{svg}}}<span>{{label}}</span></a>
+                    {{/links}}
+                  </div>
+                  {{/hasLinks}}
+                </div>
+              </div>
+              {{#teaser}}
+              <div class="paper-box-image teaser">
+                <img src="{{.}}" alt="{{alt}}" loading="lazy">
+              </div>
+              {{/teaser}}
+            </div>
+            {{/papers}}
+          </section>
+          {{/years}}
+        </div>
+      </section>
+      {{/publications}}
+
+      {{#projects}}
+      <section id="{{anchor}}" class="block projects" aria-labelledby="{{id}}-title">
+        <div class="section-head"><h2 id="{{id}}-title">{{heading}}</h2></div>
+        <ul class="project-list">
+          {{#items}}
+          <li class="project{{#image}} media-row{{/image}}" data-type="{{type}}">
+            <div class="project-body">
+              {{#mark}}<span class="project-mark" aria-hidden="true">{{{.}}}</span>{{/mark}}
+              <div class="project-title">
+                <h3>{{{svg}}}{{#titleLink}}<a class="project-main" href="{{url}}" target="_blank" rel="noopener noreferrer" aria-label="{{name}} repository">{{name}}&#8288;{{{icons.ArrowUpRight}}}</a>{{/titleLink}}{{^titleLink}}{{name}}{{/titleLink}}</h3>
+                {{#result}}<span class="project-result">{{{trophy}}}{{.}}</span>{{/result}}
+                {{#stars}}<span class="stars" aria-label="{{.}} GitHub stars">{{{icons.Star}}}{{.}}</span>{{/stars}}
+              </div>
+              {{#hasMeta}}
+              <div class="project-meta">{{#meta}}<span>{{.}}</span>{{/meta}}{{#month}}<time datetime="{{date}}">{{.}}</time>{{/month}}</div>
+              {{/hasMeta}}
+              {{#description}}<p>{{.}}</p>{{/description}}
+              {{#hasLinks}}
+              <div class="project-links">
+                {{#links}}
+                <a{{#primary}} class="project-main"{{/primary}} href="{{url}}" target="_blank" rel="noopener noreferrer" aria-label="{{label}} for {{name}}">{{{svg}}}{{label}}</a>
+                {{/links}}
+              </div>
+              {{/hasLinks}}
+            </div>
+            {{#image}}<img class="project-image" src="{{.}}" alt="{{alt}}" loading="lazy">{{/image}}
+          </li>
+          {{/items}}
+        </ul>
+      </section>
+      {{/projects}}
+
+      {{#experience}}
+      <section id="{{anchor}}" class="block experience" aria-labelledby="{{id}}-title">
+        <h2 id="{{id}}-title">{{heading}}</h2>
+        <ul>
+          {{#items}}
+          <li class="appointment">
+            <span class="institution-mark {{logoFit}}" aria-hidden="true">
+              {{#logo}}<img src="{{.}}" alt="">{{/logo}}{{^logo}}{{initials}}{{/logo}}
+            </span>
+            <h3>{{#url}}<a href="{{.}}" target="_blank" rel="noopener noreferrer">{{name}}</a>{{/url}}{{^url}}{{name}}{{/url}}</h3>
+            <p class="role">{{role}}{{#team}}<span class="team">{{#shortTeam}}<span class="team-long">{{team}}</span><abbr class="team-short" title="{{team}}">{{shortTeam}}</abbr>{{/shortTeam}}{{^shortTeam}}{{team}}{{/shortTeam}}</span>{{/team}}</p>
+            <p class="where">
+              <span class="dates"><time datetime="{{start}}">{{from}}</time> - {{#end}}<time datetime="{{end}}">{{to}}</time>{{/end}}{{^end}}Present{{/end}}</span>
+              {{#location}}<span class="place">{{.}}</span>{{/location}}
+            </p>
+            {{#hasLinks}}
+            <div class="related-projects">
+              {{#links}}
+              <a href="{{url}}" target="_blank" rel="noopener noreferrer">{{name}} {{{icons.ArrowUpRight}}}</a>
+              {{/links}}
+            </div>
+            {{/hasLinks}}
+          </li>
+          {{/items}}
+        </ul>
+      </section>
+      {{/experience}}
+
+      {{#list}}
+      <section id="{{anchor}}" class="block honors">
+        <h2>{{heading}}</h2>
+        {{#items}}
+        <p>{{{svg}}}<span>{{{bodyHtml}}}</span></p>
+        {{/items}}
+      </section>
+      {{/list}}
+
+      {{/sections}}
+      <footer>
+        <div>© {{profile.name}}</div>
+        {{#templateUrl}}
+        <a class="template-link" href="{{.}}" target="_blank" rel="noopener noreferrer">Use this template {{{icons.ArrowUpRight}}}</a>
+        {{/templateUrl}}
+        <a href="#top">Back to top {{{icons.ArrowUp}}}</a>
+      </footer>
+    </article>
+  </main>
+</body>
+</html>

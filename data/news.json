@@ -1,0 +1,74 @@
+[
+  {
+    "date": "2027-01",
+    "text": "I completed my research internship with the [Cosmos team](https://research.nvidia.com/labs/cosmos-lab/) at NVIDIA."
+  },
+  {
+    "date": "2026-12",
+    "text": "We tested 20 models on five real-world robotics tasks in [RoboDeploy-0](https://www.midcentury.xyz/blog/robodeploy-0)."
+  },
+  {
+    "date": "2026-10",
+    "text": "We introduced [OpenFlyV2](https://shailab-ipec.github.io/OpenFlyV2/) for language-guided drone navigation."
+  },
+  {
+    "date": "2026-06",
+    "text": "Two papers at **CVPR 2026** on [steering robot policies](https://hume-vla.github.io/) and [reinforcement learning for text-to-3D](https://openaccess.thecvf.com/content/CVPR2026/html/Tang_Are_We_Ready_for_RL_in_Text-to-3D_Generation_A_Progressive_CVPR_2026_paper.html)."
+  },
+  {
+    "date": "2026-06",
+    "text": "I contributed to [Cosmos 3](https://research.nvidia.com/labs/cosmos-lab/cosmos3/), NVIDIA's world models for physical AI."
+  },
+  {
+    "date": "2026-05",
+    "text": "We introduced [Q-GeoMem](https://arxiv.org/abs/2605.27318), a model that uses geometric memory to answer questions about videos."
+  },
+  {
+    "date": "2026-05",
+    "text": "Our [VGGT-Edit](https://chriszkxxx.github.io/VGGT-Edit/) preprint introduces a feed-forward approach to editing 3D scenes."
+  },
+  {
+    "date": "2026-05",
+    "text": "I joined the Cosmos team at [NVIDIA Research](https://research.nvidia.com/) as a research intern."
+  },
+  {
+    "date": "2026-04",
+    "text": "Two papers at **ICLR 2026** on [aerial navigation](https://shailab-ipec.github.io/openfly/) and [encoder-free 3D language models](https://proceedings.iclr.cc/paper_files/paper/2026/hash/f2d8e350ef4f3433836697a7f9c1191e-Abstract-Conference.html)."
+  },
+  {
+    "date": "2026-01",
+    "text": "[FreeGaussian](https://tavish9.github.io/freegaussian/) was an **Oral** presentation at AAAI 2026."
+  },
+  {
+    "date": "2025-12",
+    "text": "Team Comet took **2nd place** in the [BEHAVIOR Challenge](https://arxiv.org/abs/2512.10071) at NeurIPS 2025."
+  },
+  {
+    "date": "2025-10",
+    "text": "[AerialVG](https://openaccess.thecvf.com/content/ICCV2025/html/Liu_AerialVG_A_Challenging_Benchmark_for_Aerial_Visual_Grounding_by_Exploring_ICCV_2025_paper.html), our benchmark for aerial visual grounding, appeared at **ICCV 2025**."
+  },
+  {
+    "date": "2025-09",
+    "text": "We introduced [F1](https://aopolin-lv.github.io/F1-VLA/), a model that connects visual understanding and generation with robot actions."
+  },
+  {
+    "date": "2025-08",
+    "text": "We introduced [EO-1](https://eo-robotics.ai/eo-1), an open foundation model for general robot control."
+  },
+  {
+    "date": "2025-06",
+    "text": "[SpatialVLA](https://roboticsconference.org/2025/program/papers/11/) was a **Spotlight** presentation at RSS 2025."
+  },
+  {
+    "date": "2025-06",
+    "text": "[Think Small, Act Big](https://openaccess.thecvf.com/content/CVPR2025/html/Yao_Think_Small_Act_Big_Primitive_Prompt_Learning_for_Lifelong_Robot_CVPR_2025_paper.html) appeared at **CVPR 2025**."
+  },
+  {
+    "date": "2024-12",
+    "text": "[LiveScene](https://tavish9.github.io/livescene/) was presented at **NeurIPS 2024**."
+  },
+  {
+    "date": "2024-06",
+    "text": "[EN-SLAM](https://delinqu.github.io/EN-SLAM/) was a **Spotlight** presentation at CVPR 2024."
+  }
+]

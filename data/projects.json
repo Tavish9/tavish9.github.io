@@ -1,0 +1,91 @@
+[
+  {
+    "type": "blog",
+    "name": "RoboDeploy-0",
+    "meta": "Midcentury",
+    "date": "2026-12",
+    "description": "We tested 20 models on five tasks, including sorting bolts and plugging Ethernet cables into servers.",
+    "url": "https://www.midcentury.xyz/blog/robodeploy-0",
+    "image": "assets/projects/robodeploy-0.webp",
+    "alt": "RoboDeploy-0 overview of the dual-arm robot, five tasks and results for 20 models.",
+    "credit": "Midcentury | RoboDeploy-0 overview via Ali (@robot_xyz_rpy) | https://x.com/robot_xyz_rpy/status/2132907803463618849"
+  },
+  {
+    "type": "competition",
+    "name": "BEHAVIOR-1K Challenge",
+    "result": "2nd Place",
+    "meta": "Team Comet, NeurIPS 2025",
+    "date": "2025-12",
+    "description": "Openpi Comet adapts π0.5 to help a mobile robot complete multi-step tasks in simulated homes.",
+    "url": "https://arxiv.org/abs/2512.10071",
+    "resources": [
+      {
+        "label": "Leaderboard",
+        "icon": "ChartColumn",
+        "url": "https://behavior.stanford.edu/challenge/archive/2025/leaderboard.html#challenge-leaderboard"
+      },
+      {
+        "label": "Code",
+        "icon": "GitHub",
+        "url": "https://github.com/mli0603/openpi-comet"
+      }
+    ],
+    "image": "assets/papers/openpi-comet.webp",
+    "alt": "Team Comet and a simulated robot preparing food in a kitchen.",
+    "credit": "Team Comet | https://github.com/mli0603/openpi-comet/blob/main/docs/teaser.png"
+  },
+  {
+    "type": "project",
+    "name": "Large Model Heterogeneous Intelligent Agent Systems",
+    "meta": "COHERENT, ICRA 2025",
+    "date": "2025-05",
+    "description": "A language model assigns tasks to drones, robot dogs and robotic arms, then revises the plan as each robot reports back.",
+    "label": "Paper",
+    "linkIcon": "FileText",
+    "url": "https://arxiv.org/abs/2409.15146",
+    "resources": [
+      {
+        "label": "Code",
+        "icon": "GitHub",
+        "url": "https://github.com/MrKeee/COHERENT"
+      },
+      {
+        "label": "Video",
+        "icon": "Play",
+        "url": "https://www.youtube.com/watch?v=dV1J-VXdEJA"
+      }
+    ],
+    "image": "assets/projects/heterogeneous-agents.webp",
+    "alt": "Two quadrotors on a lab table in front of a robotic arm.",
+    "credit": "COHERENT | Heterogeneous Agents demo poster via Delin Qu | https://delinqu.github.io/projects/heterogeneous-agents/poster.webp"
+  },
+  {
+    "type": "project",
+    "name": "Optics-Driven Drone",
+    "meta": "Science China Information Sciences",
+    "date": "2024-02",
+    "description": "A ground station tracks the drone and uses a laser to power it in flight.",
+    "label": "Paper",
+    "linkIcon": "FileText",
+    "url": "https://link.springer.com/article/10.1007/s11432-023-3917-2",
+    "image": "assets/projects/optics-drone.webp",
+    "alt": "A quadrotor with a photoelectric receiver beneath its frame and a backup power supply.",
+    "credit": "Optics-Driven Drone | Project poster via Delin Qu | https://delinqu.github.io/projects/optics-drone/poster.jpg"
+  },
+  {
+    "type": "repository",
+    "name": "Any4LeRobot",
+    "url": "https://github.com/Tavish9/any4lerobot",
+    "icon": "Boxes",
+    "stars": "1.1k+",
+    "description": "Tools for converting, merging, and preparing robot datasets for LeRobot."
+  },
+  {
+    "type": "repository",
+    "name": "KANeRF",
+    "url": "https://github.com/Tavish9/KANeRF",
+    "icon": "Waypoints",
+    "stars": "150+",
+    "description": "An implementation of neural radiance fields with Kolmogorov-Arnold networks."
+  }
+]

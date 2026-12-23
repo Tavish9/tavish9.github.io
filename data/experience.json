@@ -1,0 +1,47 @@
+[
+  {
+    "name": "NVIDIA Research",
+    "url": "https://research.nvidia.com/",
+    "logo": "assets/logos/nvidia.svg",
+    "logoFit": "padded",
+    "role": "GenAI Research Intern",
+    "team": "Cosmos Team",
+    "start": "2026-05",
+    "end": "2027-01",
+    "location": "Santa Clara, USA",
+    "projects": [
+      {
+        "name": "Cosmos 3",
+        "url": "https://research.nvidia.com/labs/cosmos-lab/cosmos3/"
+      }
+    ],
+    "credit": "https://www.nvidia.com/content/dam/en-zz/Solutions/about-nvidia/logo-and-brand/nvidia-logo-vert.svg"
+  },
+  {
+    "name": "Shanghai AI Laboratory",
+    "url": "https://www.shlab.org.cn/en",
+    "logo": "assets/logos/shlab.png",
+    "logoFit": "wide",
+    "role": "AI Research Intern",
+    "team": "Intelligent Photonics and Electronics Center",
+    "shortTeam": "IPEC",
+    "start": "2023-08",
+    "end": null,
+    "location": "Shanghai, China",
+    "projects": [
+      {
+        "name": "SpatialVLA",
+        "url": "https://spatialvla.github.io/"
+      },
+      {
+        "name": "OpenFly",
+        "url": "https://shailab-ipec.github.io/openfly/"
+      },
+      {
+        "name": "Any4LeRobot",
+        "url": "https://github.com/Tavish9/any4lerobot"
+      }
+    ],
+    "credit": "https://www.shlab.org.cn/static/asset/img/share-logo.png"
+  }
+]

@@ -1,0 +1,9 @@
+[
+  {
+    "desktop": "I'm a PhD student in Computer Science at [Zhejiang University](https://www.zju.edu.cn/english/), advised by Prof. [Xuelong Li](https://scholar.google.com/citations?user=ahUibskAAAAJ). I earned my B.Eng. in Computer Science and Technology",
+    "mobile": "I'm a PhD student at [Zhejiang University](https://www.zju.edu.cn/english/), advised by Prof. [Xuelong Li](https://scholar.google.com/citations?user=ahUibskAAAAJ). I earned my B.Eng.",
+    "text": "from [SUSTech](https://www.sustech.edu.cn/en/) in 2024."
+  },
+  "My recent research focuses on **agentic robotics** and **embodied AI**. I investigate how agentic harness affects the reliability of general VLMs on robotic tasks without embodiment or task specific fine-tuning.",
+  "Feel free to [email me](mailto:tavish9.chen@gmail.com) to discuss research ideas or explore academic collaborations."
+]

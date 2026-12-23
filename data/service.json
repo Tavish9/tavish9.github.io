@@ -1,0 +1,14 @@
+[
+  {
+    "icon": "ClipboardCheck",
+    "text": "**Conference Reviewer** (CVPR, ECCV, NeurIPS, AAAI)"
+  },
+  {
+    "icon": "BookOpen",
+    "text": "**Program Committee** (AAAI)"
+  },
+  {
+    "icon": "BookOpen",
+    "text": "**Journal Reviewer** ({{Journal name, year}})"
+  }
+]

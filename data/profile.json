@@ -1,0 +1,71 @@
+{
+  "name": "Qizhi Chen",
+  "tabTitle": "Qizhi (Tavish) Chen",
+  "secondaryName": "陈其志",
+  "secondaryLang": "zh-Hans",
+  "language": "en",
+  "field": "Computer Science",
+  "role": "PhD Student in Computer Science",
+  "shortRole": "PhD Student in CS",
+  "affiliation": "Zhejiang University",
+  "secondaryAffiliation": "NVIDIA",
+  "photo": "assets/portrait.jpg",
+  "photoShape": "portrait",
+  "favicon": "assets/gripper.svg",
+  "cv": "assets/cv.pdf",
+  "templateUrl": null,
+  "shareImage": "auto",
+  "contacts": [
+    {
+      "label": "Email",
+      "icon": "Mail",
+      "url": "mailto:tavish9.chen@gmail.com"
+    },
+    {
+      "label": "Scholar",
+      "icon": "GraduationCap",
+      "url": "https://scholar.google.com/citations?user=8IFwRIQAAAAJ",
+      "description": "Google Scholar"
+    },
+    {
+      "label": "GitHub",
+      "icon": "GitHub",
+      "url": "https://github.com/Tavish9"
+    },
+    {
+      "label": "LinkedIn",
+      "icon": "LinkedIn",
+      "url": "https://www.linkedin.com/in/qizhichen/"
+    },
+    {
+      "label": "X/Twitter",
+      "icon": "x",
+      "url": "https://x.com/Tavish9Chen"
+    },
+    {
+      "label": "RedNote",
+      "icon": "rednote",
+      "url": "https://xhslink.com/o/4yVHyMl1k3C",
+      "description": "RedNote (Tavish)"
+    }
+  ],
+  "interests": [
+    {
+      "name": "Agentic Robotics",
+      "icon": "Robot"
+    },
+    {
+      "name": "Embodied AI",
+      "icon": "Arm"
+    },
+    {
+      "name": "Multimodal Reasoning",
+      "icon": "Network"
+    },
+    {
+      "name": "3D Vision",
+      "icon": "Cube"
+    }
+  ],
+  "pets": true
+}
