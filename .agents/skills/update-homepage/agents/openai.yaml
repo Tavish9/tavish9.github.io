@@ -1,0 +1,4 @@
+interface:
+  display_name: "Update Academic Homepage"
+  short_description: "Update existing homepage content and review News"
+  default_prompt: "Use $update-homepage to add this paper to my existing site, verify its details, review News and show a local preview."

@@ -1,9 +1,11 @@
 # Academic homepage
 
-For a new homepage from personal links, an author name or a CV, use [build-homepage](.agents/skills/build-homepage/SKILL.md). Use the same skill for collecting publications or refreshing the site's content. The initial clone contains another person's data.
+Choose by intent. A fresh clone already includes `data/`. If skills are not discovered automatically, read the linked file directly.
 
-If the agent does not discover skills automatically, read `.agents/skills/build-homepage/SKILL.md` directly. Use the new-owner generator only for a fresh site. For later updates, edit the relevant files in `data/` in place.
+| Request | Workflow |
+| --- | --- |
+| First setup or an explicit fresh start | Use [build-homepage](.agents/skills/build-homepage/SKILL.md) to initialize the full dataset. Only this workflow uses the new-owner generator. |
+| Update or check existing content, such as a new paper, byline correction or award | Use [update-homepage](.agents/skills/update-homepage/SKILL.md). Preserve existing data and edit only affected records. |
+| Build or preview saved data | Run `node build.mjs` and show `dist/index.html`. A rebuild alone never implies a fresh start. |
 
-For every homepage change, [review News](.agents/skills/build-homepage/references/news.md) before the final build. Preserve existing editorial content on updates. A review can result in no change. Edit source files only, as the build recreates `dist/`.
-
-Use [ASCII punctuation](.agents/skills/build-homepage/SKILL.md#use-ascii-punctuation-in-all-page-data) in page data. The new-owner generator checks this automatically. After editing existing data, run `node .agents/skills/build-homepage/scripts/check-punctuation.mjs && node build.mjs`. Fix reported fields and retry.
+Edit source files only. For every homepage change, [review News](.agents/references/news.md) before the final build. A review can result in no change. Use [ASCII punctuation](.agents/references/data.md#use-ascii-punctuation-in-all-page-data) in page data. The new-owner generator checks this automatically. After editing existing data, run `node .agents/scripts/check-punctuation.mjs && node build.mjs`.

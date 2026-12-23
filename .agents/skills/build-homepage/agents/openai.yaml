@@ -1,4 +1,4 @@
 interface:
   display_name: "Build Academic Homepage"
-  short_description: "Build a research homepage from public profile links"
-  default_prompt: "Use $build-homepage to build my academic homepage from these contact links, verify my arXiv papers and other public information, review News and show me a local preview."
+  short_description: "Create a new academic homepage from public profiles"
+  default_prompt: "Use $build-homepage to create my academic homepage from scratch using these public profiles, verify my papers and show a local preview."

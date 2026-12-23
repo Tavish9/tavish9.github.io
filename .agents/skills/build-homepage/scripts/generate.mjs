@@ -3,7 +3,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { spawnSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
-import { checkPunctuation } from './check-punctuation.mjs'
+import { checkPunctuation } from '../../../scripts/check-punctuation.mjs'
 
 const root = fileURLToPath(new URL('../../../../', import.meta.url))
 const sections = [

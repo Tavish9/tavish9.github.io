@@ -25,7 +25,7 @@ export function checkPunctuation(files) {
 }
 
 if (import.meta.main) {
-  const dir = new URL('../../../../data/', import.meta.url)
+  const dir = new URL('../../data/', import.meta.url)
   const files = fs.readdirSync(dir).filter(name => name.endsWith('.json'))
   checkPunctuation(Object.fromEntries(files.map(name =>
     [name.slice(0, -5), JSON.parse(fs.readFileSync(new URL(name, dir), 'utf8'))]

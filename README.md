@@ -5,11 +5,11 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-34604F?style=flat)](LICENSE)
 [![GitHub stars](https://img.shields.io/github/stars/Tavish9/tavish9.github.io?style=flat&label=Stars&color=B77A2F)](https://github.com/Tavish9/tavish9.github.io/stargazers)
 
-**Build a personal academic website from your public profiles with one prompt.** A coding agent can follow the included [build-homepage skill](.agents/skills/build-homepage/SKILL.md) to find your papers, draft your bio and build a local preview. You can also edit the JSON files by hand. Both paths use one [HTML template](template.html) and the same [GitHub Pages workflow](.github/workflows/pages.yml).
+**Build a personal academic website from your public profiles with one prompt.** Use [build-homepage](.agents/skills/build-homepage/SKILL.md) for first-time setup and [update-homepage](.agents/skills/update-homepage/SKILL.md) for later edits. You can also edit the JSON files by hand. All three options use one [HTML template](template.html) and the same [GitHub Pages workflow](.github/workflows/pages.yml).
 
 [![Qizhi Chen's homepage with two desk pets high-fiving on desktop and the publications list in mobile dark mode](.github/preview.png)](https://tavish9.github.io/)
 
-[Build with one prompt](#build-with-one-prompt) | [Edit the data](#edit-the-data) | [Preview locally](#preview-locally) | [Deploy to GitHub Pages](#deploy-to-github-pages)
+[Build with one prompt](#build-with-one-prompt) | [Update an existing site](#update-an-existing-site) | [Edit the data](#edit-the-data) | [Preview locally](#preview-locally) | [Deploy to GitHub Pages](#deploy-to-github-pages)
 
 ## Build with one prompt
 
@@ -36,11 +36,19 @@ These prompts point directly to the skill file. If your agent discovers reposito
 
 > **Review the files in your copy.** The generator leaves `assets/` intact. Only referenced media appear in `dist/`, but a public repository exposes committed files, including unused assets, drafts and scheduled News. Remove the original author's CV, photo and figures from your copy if you no longer need them.
 
-**For later updates**, ask for the specific change. The agent edits the relevant files in `data/` in place, preserves unrelated edits and checks whether [News](.agents/skills/build-homepage/references/news.md) needs an update.
+## Update an existing site
+
+Use [update-homepage](.agents/skills/update-homepage/SKILL.md) to add a paper, correct an author list, record an award or change your profile. The agent edits the affected records in place and preserves your other content and layout settings.
 
 ```text
-Follow .agents/skills/build-homepage/SKILL.md to add <paper URL> to my existing homepage, review News and rebuild the preview.
+Follow .agents/skills/update-homepage/SKILL.md to add <paper URL> to my homepage and show a local preview.
 ```
+
+```text
+请按照 .agents/skills/update-homepage/SKILL.md 把这篇论文 <URL> 加到我的主页并提供本地预览
+```
+
+For a paper, the agent [checks publication details](.agents/references/publications.md), prioritizes the final title and author list, compares overview and pipeline figures, and updates an existing preprint in place. Each update includes a [News review](.agents/references/news.md), a [punctuation check](.agents/references/data.md#use-ascii-punctuation-in-all-page-data) and a local build. A correction can leave News unchanged.
 
 ## Edit the data
 
@@ -123,17 +131,27 @@ The page shows the latest five updates plus all entries from the current and pre
 
 The agent can announce a first arXiv release and formal publication separately. It groups papers from the same conference edition and skips revisions and repository updates. Running the build alone only renders saved entries.
 
-In `sections.json`, set `"enabled": false` to hide a section or `"nav": false` to keep it on the page without a navigation link. To show Teaching, add entries to `teaching.json` and remove `"enabled": false` if present. See the [field reference](.agents/skills/build-homepage/references/data.md) for more options.
+In `awards.json` and `service.json`, fill in the `{{placeholders}}` to publish an entry. Rows with unfilled placeholders stay hidden. Keep the existing `icon` or choose another one from [icons/](icons/).
+
+In `sections.json`, set `"enabled": false` to hide a section or `"nav": false` to keep it on the page without a navigation link. To show Teaching, add entries to `teaching.json` and remove `"enabled": false` if present. See the [field reference](.agents/references/data.md) for more options.
 
 ## Preview locally
 
-Use Node.js 24 to match the deployment workflow. The template bundles its dependencies, so you can skip `npm install`. Only the agent's arXiv helper needs Python 3.9+. Chrome or Chromium generates the optional share card.
+Use Node.js 24 to match the deployment workflow. The template bundles its dependencies, so you can skip `npm install`. The agent's arXiv helper uses Python 3.9+. Chrome or Chromium generates the optional share card.
 
-From the repository root, run the build and open **`dist/index.html`** yourself. Chrome runs in the background to create the share image. If the browser is unavailable, you can still preview the page locally. Set `CHROME_PATH` to the browser executable to enable the image.
+Run the build from the repository root. Chrome runs in the background to create the share image. If the browser is unavailable, you can still preview the page locally. Set `CHROME_PATH` to the browser executable to enable the image.
 
 ```sh
 node build.mjs
 ```
+
+To preview the bundled fonts as they appear on GitHub Pages, serve the generated files over HTTP. With Python 3 installed, run the following command and open `http://127.0.0.1:8000/`. Stop the server with Ctrl+C.
+
+```sh
+python3 -m http.server 8000 --bind 127.0.0.1 --directory dist
+```
+
+For a quick look, open **`dist/index.html`** directly. Some browsers block fonts on `file://` pages and use fallback fonts instead.
 
 | Platform | Open the generated page |
 | --- | --- |
@@ -190,7 +208,7 @@ Subsequent pushes to the default branch rebuild the site automatically. To rebui
 
 ## License and credits
 
-The [MIT License](LICENSE) covers the original template code, build scripts, agent skill and documentation. Keep the copyright and license notices when you reuse the template.
+The [MIT License](LICENSE) covers the original template code, build scripts, agent skills and documentation. Keep the copyright and license notices when you reuse the template.
 
 The author's personal content in `data/`, files in `assets/`, the README preview and [third-party pet artwork](THIRD_PARTY.md#desk-pets) are excluded from that grant. Replace the example content with your own. Photos, logos and research figures remain subject to their respective owners' terms. Media sources are listed in the relevant data files and collected in `dist/credits.txt` at build time. Disabling pets omits them from `dist/` but leaves the source files in `theme/pets/`.
 
